@@ -19,7 +19,7 @@ namespace dandan::effects
     public:
         /** @brief Constructs an optional draw effect.
          * @param amount Maximum number of cards a player may draw.
-         * @param each_player Whether every player chooses to draw.
+         * @param each_player Whether to offer every player to option to draw.
          * @param context Effect execution context.
          */
         OptionalDrawEffect(int amount, bool each_player, EffectContext context);
@@ -71,7 +71,6 @@ namespace dandan::effects
     };
 } // namespace dandan::effects
 
-
 #ifdef DANDAN_SERIALIZE
 #include "dandan/serialization/JsonFactory.h"
 #include "dandan/serialization/JsonTypeRegistry.h"
@@ -111,7 +110,7 @@ namespace dandan::serialization::registration
                 });
         return true;
     }();
-} // namespace
+} // namespace dandan::serialization::registration
 #endif
 
 #endif
