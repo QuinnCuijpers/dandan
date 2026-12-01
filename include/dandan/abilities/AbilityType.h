@@ -53,6 +53,9 @@ namespace dandan::abilities
         /** Determines the type of an ability at runtime.
          * @param ability The ability to classify.
          * @return The type of the ability.
+         *
+         * @note For decorated abilities the type of the inner ability is
+         * returned
          */
         static AbilityType from(const IAbility *ability);
 
