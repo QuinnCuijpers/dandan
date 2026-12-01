@@ -25,7 +25,8 @@ namespace dandan::core
 
         /** Compares two cast contexts for equality.
          * @param cast_ctx The context to compare with.
-         * @return True if all fields are equal, false otherwise.
+         * @return True if the cast contexts contain the same cardid, false
+         * otherwise.
          */
         bool operator==(const core::CastContext &cast_ctx) const;
 
