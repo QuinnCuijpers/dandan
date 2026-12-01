@@ -27,9 +27,12 @@ namespace dandan::conditions
         ICondition &operator=(ICondition &&) = delete;
         virtual ~ICondition() = default;
 
+        // TODO: consider changing defaults for exec_ctx
         /**
          * @param exec_ctx The execution context for which to check whether the
          * condition is satisfied.
+         * @param context The effect context for the condition, if available.
+         * Some conditions require context and assert that context is available.
          * @returns true if the condition is satisfied, false otherwise.
          */
         [[nodiscard]] virtual bool isSatisfied(
