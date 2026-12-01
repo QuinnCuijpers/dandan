@@ -136,6 +136,10 @@ namespace dandan::core
          * @param card The card to move.
          * @param player The player who owns the destination zone.
          * @param zone The destination zone.
+         *
+         * @note until we refactor to a zone manager structure this function
+         * does not remove the card from the old location. For this you should
+         * use `moveCardFromZone`.
          */
         void moveCardToZone(Card &card, Player &player, Zone zone);
 
@@ -207,7 +211,9 @@ namespace dandan::core
 
     private:
         std::array<Player, AMOUNT_PLAYERS> m_players{
-            Player(DEFAULT_NAMES.at(0)), Player(DEFAULT_NAMES.at(1)),};
+            Player(DEFAULT_NAMES.at(0)),
+            Player(DEFAULT_NAMES.at(1)),
+        };
         int m_active_player_index{};
 
         Library m_library;
