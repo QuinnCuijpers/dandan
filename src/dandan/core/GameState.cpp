@@ -75,21 +75,24 @@ namespace dandan::core
 
         for (const auto &ability : cardp->getCurrentAbilities())
         {
-            const auto &underlying_ability{ability.definition()};
-            if (!underlying_ability.canActivate(exec_ctx, base_ability_context))
+            const auto &underlying_ability{ability.activatable()};
+            if (underlying_ability == nullptr ||
+                !underlying_ability->canActivate(exec_ctx,
+                                                 base_ability_context))
             {
                 ++ability_index;
                 continue;
             }
-            if (underlying_ability.optionsAmount() > 1)
+            if (underlying_ability->optionsAmount() > 1)
             {
                 size_t modal_index{};
                 for (size_t option_index{};
-                     option_index < underlying_ability.optionsAmount();
+                     option_index < underlying_ability->optionsAmount();
                      ++option_index)
                 {
                     std::cout << "Ability " << display_index++ << ": ";
-                    std::cout << underlying_ability.displayOption(option_index);
+                    std::cout
+                        << ability.definition().displayOption(option_index);
                     std::cout << ".\n";
                     ability_indices.emplace_back(ability_index, modal_index);
                     ++modal_index;
@@ -98,7 +101,7 @@ namespace dandan::core
             else
             {
                 std::cout << "Ability " << display_index++ << ": "
-                          << underlying_ability.display();
+                          << ability.definition().display();
                 std::cout << ".\n";
                 ability_indices.emplace_back(ability_index, std::nullopt);
             }
@@ -149,7 +152,7 @@ namespace dandan::core
         };
 
         auto action = std::make_unique<ActivateAbilityAction>(
-            &ability.definition(), ability_context);
+            ability.activatable(), ability_context);
 
         if (prevention_manager.isPrevented(*action, exec_ctx))
         {
