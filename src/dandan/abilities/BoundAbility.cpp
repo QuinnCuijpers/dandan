@@ -50,6 +50,11 @@ namespace dandan::abilities
         return effect;
     }
 
+    [[nodiscard]] const IActivatableAbility *BoundAbility::activatable() const
+    {
+        return dynamic_cast<const IActivatableAbility *>(m_definition);
+    }
+
     void BoundAbility::addTextReplacement(
         core::TextReplacement text_replacement)
     {

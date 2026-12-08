@@ -1,4 +1,5 @@
 #include "dandan/abilities/ActivatedAbility.h"
+#include "dandan/abilities/AbilityContext.h"
 #include "dandan/core/GameState.h"
 #include "dandan/effects/one_shot/IOneShotEffect.h"
 #include "dandan/effects/one_shot/IOneShotEffectDefinition.h"
@@ -74,6 +75,17 @@ namespace dandan::abilities
                 *source_card, game.getPlayer(source_card->getControllerID()));
         }
         return true;
+    }
+
+    [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> ActivatedAbility::
+        activate(core::ExecutionContext exec_ctx, AbilityContext context) const
+    {
+        m_cost->pay(exec_ctx, context);
+
+        auto *card = exec_ctx.cards.get().get(context.source_card_id);
+        exec_ctx.state.get().stack().push(BoundAbility{
+            *this, card, context.chosen_mode_index, context.text_replacements});
+        return nullptr;
     }
 
     std::unique_ptr<IAbility> ActivatedAbility::clone() const

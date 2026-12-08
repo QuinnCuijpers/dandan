@@ -3,6 +3,7 @@
 
 #include "dandan/abilities/AbilityContext.h"
 #include "dandan/abilities/IAbility.h"
+#include "dandan/abilities/IActivatableAbility.h"
 #include "dandan/abilities/ManaAbility.h"
 #include "dandan/core/ExecutionContext.h"
 #include <memory>
@@ -17,7 +18,7 @@ namespace dandan::abilities
      *
      * @implements IAbility
      */
-    class BasicLandAbility final : public IAbility
+    class BasicLandAbility final : public IAbility, public IActivatableAbility
     {
     public:
         BasicLandAbility();
@@ -27,9 +28,21 @@ namespace dandan::abilities
         [[nodiscard]] std::string displayOption(
             [[maybe_unused]] size_t index) const override;
 
+        bool resolvesImmediately() const override
+        {
+            return true;
+        }
+
         [[nodiscard]] bool canActivate(
             [[maybe_unused]] core::ExecutionContext exec_ctx,
             [[maybe_unused]] const AbilityContext &context) const override;
+
+        std::unique_ptr<effects::IOneShotEffect> activate(
+            core::ExecutionContext exec_ctx,
+            AbilityContext context) const override
+        {
+            return createEffect(exec_ctx, context);
+        }
 
         /** @brief Get the number of options for the ability
          * @return The number of options

@@ -2,6 +2,7 @@
 #define DANDAN_MANAABILITY_H
 
 #include "IAbility.h"
+#include "dandan/abilities/IActivatableAbility.h"
 #include "dandan/core/ExecutionContext.h"
 #include "dandan/costs/ICost.h"
 #include "dandan/costs/TapCost.h"
@@ -16,7 +17,7 @@ namespace dandan::abilities
      *
      * @implements IAbility
      */
-    class ManaAbility final : public IAbility
+    class ManaAbility final : public IAbility, public IActivatableAbility
     {
     public:
         /** Constructor
@@ -53,6 +54,18 @@ namespace dandan::abilities
             core::ExecutionContext exec_ctx,
             const AbilityContext &context) const override;
 
+        [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> activate(
+            core::ExecutionContext exec_ctx,
+            AbilityContext context) const override
+        {
+            return createEffect(exec_ctx, context);
+        }
+
+        [[nodiscard]] bool resolvesImmediately() const override
+        {
+            return true;
+        }
+
         [[nodiscard]] size_t optionsAmount() const override;
 
         [[nodiscard]] std::unique_ptr<IAbility> clone() const override;
@@ -63,7 +76,6 @@ namespace dandan::abilities
         mana::ManaList m_mana_list;
     };
 } // namespace dandan::abilities
-
 
 #ifdef DANDAN_SERIALIZE
 #include "dandan/serialization/JsonFactory.h"
@@ -92,16 +104,18 @@ namespace dandan::serialization::registration
             },
             [](const nlohmann::json &json)
             {
-                auto mana_list{JsonFactory<ManaList>::create_product(
-                    json.at("mana_list")),};
+                auto mana_list{
+                    JsonFactory<ManaList>::create_product(json.at("mana_list")),
+                };
                 std::unique_ptr<ICost> cost{
-                    JsonFactory<ICost>::create_product(json.at("cost")),};
+                    JsonFactory<ICost>::create_product(json.at("cost")),
+                };
                 return std::make_unique<ManaAbility>(std::move(cost),
                                                      std::move(mana_list));
             });
         return true;
     }();
-} // namespace
+} // namespace dandan::serialization::registration
 #endif
 
 #endif // DANDAN_MANAABILITY_H
