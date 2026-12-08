@@ -47,7 +47,10 @@ namespace dandan::abilities
          * @return The display string for the option
          */
         [[nodiscard]] virtual std::string displayOption(
-            [[maybe_unused]] size_t index) const;
+            [[maybe_unused]] size_t index) const
+        {
+            return {};
+        }
 
         /** Create the effect for the ability
          * @param exec_ctx The execution context to mutate when the ability is
@@ -58,22 +61,6 @@ namespace dandan::abilities
         [[nodiscard]] virtual std::unique_ptr<effects::IOneShotEffect>
         createEffect(core::ExecutionContext exec_ctx,
                      AbilityContext context) const = 0;
-
-        /** Determine if the ability can be activated
-         * @param exec_ctx The execution context to check for activation
-         * conditions
-         * @param context The context for the ability's execution
-         * @return True if the ability can be activated, false otherwise.
-         * The default implementation returns false.
-         */
-        [[nodiscard]] virtual bool canActivate(
-            [[maybe_unused]] core::ExecutionContext exec_ctx,
-            [[maybe_unused]] const AbilityContext &context) const;
-
-        /** @brief Get the number of options for the ability
-         * @return The number of options
-         */
-        [[nodiscard]] virtual size_t optionsAmount() const;
 
         /** Create a copy of the ability.
          * @return The copy of the ability
