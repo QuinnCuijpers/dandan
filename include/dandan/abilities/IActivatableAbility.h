@@ -15,9 +15,9 @@ namespace dandan::abilities
     {
     public:
         IActivatableAbility() = default;
-        IActivatableAbility(const IActivatableAbility &) = default;
+        IActivatableAbility(const IActivatableAbility &) = delete;
         IActivatableAbility(IActivatableAbility &&) = delete;
-        IActivatableAbility &operator=(const IActivatableAbility &) = default;
+        IActivatableAbility &operator=(const IActivatableAbility &) = delete;
         IActivatableAbility &operator=(IActivatableAbility &&) = delete;
         virtual ~IActivatableAbility() = default;
 
