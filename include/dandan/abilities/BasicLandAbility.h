@@ -17,6 +17,7 @@ namespace dandan::abilities
      * @class BasicLandAbility
      *
      * @implements IAbility
+     * @implements IActivatableAbility
      */
     class BasicLandAbility final : public IAbility, public IActivatableAbility
     {

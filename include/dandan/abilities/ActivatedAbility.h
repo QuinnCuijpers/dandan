@@ -22,6 +22,7 @@ namespace dandan::abilities
      * @class ActivatedAbility
      *
      * @implements IAbility
+     * @implements IActivatableAbility
      */
     class ActivatedAbility final : public IAbility, public IActivatableAbility
     {

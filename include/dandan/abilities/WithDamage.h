@@ -10,6 +10,7 @@ namespace dandan::abilities
      * @class WithDamage
      *
      * @implements IAbilityDecorator
+     * @implements IActivatableAbility
      */
     class WithDamage final : public IAbilityDecorator,
                              public IActivatableAbility
