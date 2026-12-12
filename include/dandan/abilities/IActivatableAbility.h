@@ -1,11 +1,16 @@
 #ifndef DANDAN_IACTIVATABLEABILITY_H
 #define DANDAN_IACTIVATABLEABILITY_H
+
 #include "dandan/abilities/AbilityContext.h"
 #include "dandan/core/ExecutionContext.h"
 #include "dandan/effects/one_shot/IOneShotEffect.h"
 
 namespace dandan::abilities
 {
+    /** @brief Capability interface for abilities that a player can activate.
+     * @class IActivatableAbility
+     *
+     */
     class IActivatableAbility
     {
     public:
@@ -16,21 +21,27 @@ namespace dandan::abilities
         IActivatableAbility &operator=(IActivatableAbility &&) = delete;
         virtual ~IActivatableAbility() = default;
 
+        /** @brief Whether the ability resolves without using the stack.
+         * @return True if activation resolves immediately, false otherwise.
+         */
         [[nodiscard]] virtual bool resolvesImmediately() const
         {
             return false;
         }
 
-        // Returns an effect to resolve now, or nullptr after pushing to stack.
+        /** @brief Activate the ability and produce its effect.
+         * @param exec_ctx The execution context.
+         * @param context The context for the ability's execution.
+         * @return An effect to resolve immediately, or nullptr otherwise.
+         */
         [[nodiscard]] virtual std::unique_ptr<effects::IOneShotEffect> activate(
             core::ExecutionContext exec_ctx, AbilityContext context) const = 0;
 
-        /** Determine if the ability can be activated
+        /** @brief Determine if the ability can be activated.
          * @param exec_ctx The execution context to check for activation
-         * conditions
-         * @param context The context for the ability's execution
+         * conditions.
+         * @param context The context for the ability's execution.
          * @return True if the ability can be activated, false otherwise.
-         * The default implementation returns false.
          */
         [[nodiscard]] virtual bool canActivate(
             [[maybe_unused]] core::ExecutionContext exec_ctx,
