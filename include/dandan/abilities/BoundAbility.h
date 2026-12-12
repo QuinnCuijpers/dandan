@@ -71,6 +71,10 @@ namespace dandan::abilities
         [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> createEffect(
             core::ExecutionContext exec_ctx) const;
 
+        /** @brief Get the ability as an activatable capability, if supported.
+         * @return A pointer to the activatable interface, or nullptr if the
+         * ability definition is not activatable.
+         */
         [[nodiscard]] const IActivatableAbility *activatable() const;
 
         /**
