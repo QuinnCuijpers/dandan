@@ -1,5 +1,6 @@
 #ifdef DANDAN_SERIALIZE
 #include "common/common.h"
+#include "dandan/abilities/IActivatableAbility.h"
 #include "dandan/dandan.h"
 #include "gtest/gtest.h"
 #include <nlohmann/json.hpp>
@@ -24,25 +25,15 @@ TEST_P(AbilityOptionsDisplayTest, DisplaysExpectedActivatableAbilities)
     std::string actual{};
     for (const auto &ability : card.getData().abilities)
     {
-        // triggered and static abilities cant be activated, so we ignore them
-        // for this test
-        if (dynamic_cast<const dandan::abilities::StaticAbility *>(
-                ability.get()) != nullptr)
-        {
-            continue;
-        }
-        if (dynamic_cast<const dandan::abilities::StateTriggeredAbility *>(
-                ability.get()) != nullptr)
-        {
-            continue;
-        }
-        if (dynamic_cast<const dandan::abilities::EventTriggeredAbility *>(
-                ability.get()) != nullptr)
+        const auto *activatable_ability =
+            dynamic_cast<const dandan::abilities::IActivatableAbility *>(
+                ability.get());
+        if (activatable_ability == nullptr)
         {
             continue;
         }
 
-        for (size_t i{0}; i < ability->optionsAmount(); ++i)
+        for (size_t i{0}; i < activatable_ability->optionsAmount(); ++i)
         {
             actual += ability->displayOption(i) + '\n';
         }

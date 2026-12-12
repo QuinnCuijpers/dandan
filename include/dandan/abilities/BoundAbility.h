@@ -3,6 +3,8 @@
 
 #include "dandan/abilities/AbilityContext.h"
 #include "dandan/abilities/AbilityType.h"
+#include "dandan/abilities/IAbility.h"
+#include "dandan/abilities/IActivatableAbility.h"
 #include "dandan/core/CardID.h"
 #include "dandan/core/PlayerID.h"
 #include "dandan/core/TextReplacement.h"
@@ -68,6 +70,12 @@ namespace dandan::abilities
          */
         [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> createEffect(
             core::ExecutionContext exec_ctx) const;
+
+        /** @brief Get the ability as an activatable capability, if supported.
+         * @return A pointer to the activatable interface, or nullptr if the
+         * ability definition is not activatable.
+         */
+        [[nodiscard]] const IActivatableAbility *activatable() const;
 
         /**
          * @brief Add a text replacement to the ability

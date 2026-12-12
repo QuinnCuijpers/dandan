@@ -2,7 +2,7 @@
 #include "dandan/abilities/AbilityContext.h"
 #include "dandan/abilities/EventTriggeredAbility.h"
 #include "dandan/abilities/IAbility.h"
-#include "dandan/core/Game.h"
+#include "dandan/core/GameState.h"
 #include "dandan/effects/one_shot/IOneShotEffect.h"
 #include <iostream>
 #include <memory>
@@ -15,6 +15,47 @@ namespace dandan::abilities
     WithDamage::WithDamage(std::unique_ptr<IAbility> ability, int damage)
         : IAbilityDecorator(std::move(ability)), m_damage{damage}
     {
+    }
+
+    [[nodiscard]] bool WithDamage::canActivate(
+        [[maybe_unused]] core::ExecutionContext exec_ctx,
+        [[maybe_unused]] const AbilityContext &context) const
+    {
+
+        const auto *inner =
+            dynamic_cast<const IActivatableAbility *>(m_ability.get());
+        return (inner != nullptr) && inner->canActivate(exec_ctx, context);
+    }
+
+    [[nodiscard]] size_t WithDamage::optionsAmount() const
+    {
+        const auto *inner =
+            dynamic_cast<const IActivatableAbility *>(m_ability.get());
+        return inner != nullptr ? inner->optionsAmount() : 1;
+    }
+
+    [[nodiscard]] bool WithDamage::resolvesImmediately() const
+    {
+        if (auto *ability =
+                dynamic_cast<IActivatableAbility *>(m_ability.get()))
+        {
+            return ability->resolvesImmediately();
+        }
+        return false;
+    }
+
+    [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> WithDamage::activate(
+        core::ExecutionContext exec_ctx, AbilityContext context) const
+    {
+        if (resolvesImmediately())
+        {
+            return createEffect(exec_ctx, context);
+        }
+
+        auto *card = exec_ctx.cards.get().get(context.source_card_id);
+        exec_ctx.state.get().stack().push(BoundAbility{
+            *this, card, context.chosen_mode_index, context.text_replacements});
+        return nullptr;
     }
 
     std::string WithDamage::display() const

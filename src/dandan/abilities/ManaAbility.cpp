@@ -1,6 +1,6 @@
 #include "dandan/abilities/ManaAbility.h"
 #include "dandan/core/ExecutionContext.h"
-#include "dandan/core/Game.h"
+#include "dandan/core/GameState.h"
 #include "dandan/effects/EffectContext.h"
 #include "dandan/effects/one_shot/AddManaEffect.h"
 #include "dandan/mana/ManaBag.h"
@@ -89,6 +89,11 @@ namespace dandan::abilities
                                                source->getControllerID()));
         }
         return true;
+    }
+    [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> ManaAbility::
+        activate(core::ExecutionContext exec_ctx, AbilityContext context) const
+    {
+        return createEffect(exec_ctx, context);
     }
 
     size_t ManaAbility::optionsAmount() const

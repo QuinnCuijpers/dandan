@@ -2,6 +2,7 @@
 #define WITHDAMAGE_H
 
 #include "IAbilityDecorator.h"
+#include "dandan/abilities/IActivatableAbility.h"
 
 namespace dandan::abilities
 {
@@ -9,10 +10,24 @@ namespace dandan::abilities
      * @class WithDamage
      *
      * @implements IAbilityDecorator
+     * @implements IActivatableAbility
      */
-    class WithDamage final : public IAbilityDecorator
+    class WithDamage final : public IAbilityDecorator,
+                             public IActivatableAbility
     {
     public:
+        [[nodiscard]] bool canActivate(
+            [[maybe_unused]] core::ExecutionContext exec_ctx,
+            [[maybe_unused]] const AbilityContext &context) const override;
+
+        [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> activate(
+            core::ExecutionContext exec_ctx,
+            AbilityContext context) const override;
+
+        [[nodiscard]] size_t optionsAmount() const override;
+
+        [[nodiscard]] bool resolvesImmediately() const override;
+
         /** Constructor
          * the self damage amount is set to 1 by default
          * @param ability The ability to decorate
@@ -42,7 +57,8 @@ namespace dandan::abilities
                                      abilities::AbilityContext context) const;
 
         [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> createEffect(
-            core::ExecutionContext exec_ctx, AbilityContext context) const override;
+            core::ExecutionContext exec_ctx,
+            AbilityContext context) const override;
 
         [[nodiscard]] std::unique_ptr<IAbility> clone() const override;
 
@@ -50,7 +66,6 @@ namespace dandan::abilities
         int m_damage{1};
     };
 } // namespace dandan::abilities
-
 
 #ifdef DANDAN_SERIALIZE
 #include "dandan/serialization/JsonFactory.h"
@@ -71,7 +86,8 @@ namespace dandan::serialization::registration
             {
                 auto json = nlohmann::json::object();
                 const auto *with_damage{
-                    dynamic_cast<const WithDamage *>(ability),};
+                    dynamic_cast<const WithDamage *>(ability),
+                };
                 json["damage"] = with_damage->getDamage();
                 json["ability"] = JsonFactory<IAbility>::create_json(
                     with_damage->getInnerAbility());
@@ -88,7 +104,7 @@ namespace dandan::serialization::registration
 
         return true;
     }();
-} // namespace
+} // namespace dandan::serialization::registration
 #endif
 
 #endif

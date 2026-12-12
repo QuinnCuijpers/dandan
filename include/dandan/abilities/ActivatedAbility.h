@@ -2,6 +2,7 @@
 #define DANDAN_ACTIVATED_ABILITY_H
 
 #include "IAbility.h"
+#include "dandan/abilities/IActivatableAbility.h"
 #include "dandan/core/ExecutionContext.h"
 #include "dandan/costs/ICost.h"
 #include "dandan/effects/one_shot/IOneShotEffect.h"
@@ -21,8 +22,9 @@ namespace dandan::abilities
      * @class ActivatedAbility
      *
      * @implements IAbility
+     * @implements IActivatableAbility
      */
-    class ActivatedAbility final : public IAbility
+    class ActivatedAbility final : public IAbility, public IActivatableAbility
     {
     public:
         /** Constructor
@@ -57,6 +59,10 @@ namespace dandan::abilities
             core::ExecutionContext exec_ctx,
             const AbilityContext &context) const override;
 
+        [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> activate(
+            core::ExecutionContext exec_ctx,
+            AbilityContext context) const override;
+
         [[nodiscard]] std::unique_ptr<IAbility> clone() const override;
 
     private:
@@ -84,7 +90,8 @@ namespace dandan::serialization::registration
             {
                 auto json = nlohmann::json::object();
                 const auto *activated{
-                    dynamic_cast<const ActivatedAbility *>(ability),};
+                    dynamic_cast<const ActivatedAbility *>(ability),
+                };
                 json["cost"] =
                     JsonFactory<ICost>::create_json(activated->getCost());
                 json["effect"] =
@@ -98,7 +105,8 @@ namespace dandan::serialization::registration
 
                 auto effect{
                     JsonFactory<IOneShotEffectDefinition>::create_product(
-                        json.at("effect")),};
+                        json.at("effect")),
+                };
                 return std::make_unique<ActivatedAbility>(std::move(cost),
                                                           std::move(effect));
             });
