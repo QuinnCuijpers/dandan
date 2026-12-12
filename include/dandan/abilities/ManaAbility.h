@@ -16,6 +16,7 @@ namespace dandan::abilities
      * @class ManaAbility
      *
      * @implements IAbility
+     * @implements IActivatableAbility
      */
     class ManaAbility final : public IAbility, public IActivatableAbility
     {
