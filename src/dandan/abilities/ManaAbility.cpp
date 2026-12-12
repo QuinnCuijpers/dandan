@@ -90,6 +90,11 @@ namespace dandan::abilities
         }
         return true;
     }
+    [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> ManaAbility::
+        activate(core::ExecutionContext exec_ctx, AbilityContext context) const
+    {
+        return createEffect(exec_ctx, context);
+    }
 
     size_t ManaAbility::optionsAmount() const
     {

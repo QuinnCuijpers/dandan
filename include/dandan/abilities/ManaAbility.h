@@ -56,10 +56,7 @@ namespace dandan::abilities
 
         [[nodiscard]] std::unique_ptr<effects::IOneShotEffect> activate(
             core::ExecutionContext exec_ctx,
-            AbilityContext context) const override
-        {
-            return createEffect(exec_ctx, context);
-        }
+            AbilityContext context) const override;
 
         [[nodiscard]] bool resolvesImmediately() const override
         {
