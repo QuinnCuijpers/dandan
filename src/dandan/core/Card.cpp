@@ -18,47 +18,6 @@
 
 namespace dandan::core
 {
-    CardCharacteristics::CardCharacteristics(
-        ColorWord color, std::vector<SubType> subtypes, Stats base_stats,
-        bool loses_all_abilities,
-        std::vector<std::unique_ptr<abilities::IAbility>> additional_abilities)
-        : color(color), subtypes(std::move(subtypes)), base_stats(base_stats),
-          loses_all_abilities(loses_all_abilities),
-          additional_abilities(std::move(additional_abilities))
-    {
-    }
-
-    CardCharacteristics::CardCharacteristics(const CardCharacteristics &other)
-        : color(other.color), subtypes(other.subtypes),
-          base_stats(other.base_stats),
-          loses_all_abilities(other.loses_all_abilities)
-    {
-
-        std::transform(other.additional_abilities.begin(),
-                       other.additional_abilities.end(),
-                       std::back_inserter(additional_abilities),
-                       [](const auto &ability) { return ability->clone(); });
-    }
-
-    CardCharacteristics &CardCharacteristics::operator=(
-        const CardCharacteristics &other)
-    {
-        if (this != &other)
-        {
-            color = other.color;
-            subtypes = other.subtypes;
-            base_stats = other.base_stats;
-            loses_all_abilities = other.loses_all_abilities;
-            additional_abilities.clear();
-
-            std::transform(other.additional_abilities.begin(),
-                           other.additional_abilities.end(),
-                           std::back_inserter(additional_abilities),
-                           [](const auto &ability)
-                           { return ability->clone(); });
-        }
-        return *this;
-    }
 
 #ifdef DANDAN_SERIALIZE
     Card::Card(std::string_view card_name, PlayerID controller_id)
@@ -208,54 +167,6 @@ namespace dandan::core
         m_summoning_sick = sickness;
     }
 
-    /** Set the attacking status of the card.
-     * @param is_attacking The new attacking status of the card.
-     */
-    void Card::setAttacking(bool is_attacking)
-    {
-        m_is_attacking = is_attacking;
-    }
-
-    /** Get whether the card is attacking.
-     * @return True if the card is attacking, false otherwise.
-     */
-    [[nodiscard]] bool Card::isAttacking() const
-    {
-        return m_is_attacking;
-    }
-
-    /** Get whether the card is blocked.
-     * @return True if the card is blocked, false otherwise.
-     */
-    [[nodiscard]] bool Card::isBlocked() const
-    {
-        return m_is_blocked;
-    }
-
-    /** Set the blocked status of the card.
-     * @param is_blocked The new blocked status of the card.
-     */
-    void Card::setBlocked(bool is_blocked)
-    {
-        m_is_blocked = is_blocked;
-    }
-
-    /** Set the blocking status of the card.
-     * @param is_blocking The new blocking status of the card.
-     */
-    void Card::setBlocking(bool is_blocking)
-    {
-        m_blocking = is_blocking;
-    }
-
-    /** Get whether the card is blocking.
-     * @return True if the card is blocking, false otherwise.
-     */
-    [[nodiscard]] bool Card::isBlocking() const
-    {
-        return m_blocking;
-    }
-
     /** Get the power of the card.
      * @return The power of the card.
      */
@@ -270,14 +181,6 @@ namespace dandan::core
     [[nodiscard]] int Card::getToughness() const
     {
         return m_characteristics.base_stats.toughness;
-    }
-
-    /** Get the damage marked on the card.
-     * @return The damage marked on the card.
-     */
-    [[nodiscard]] int Card::getDamageMarked() const
-    {
-        return m_marked_damage;
     }
 
     [[nodiscard]] const std::vector<SubType> &Card::getCurrentSubTypes() const
@@ -323,7 +226,11 @@ namespace dandan::core
     void Card::takeDamage(int damage,
                           [[maybe_unused]] ExecutionContext exec_ctx)
     {
-        m_marked_damage += damage;
+        if (m_combat_component.has_value())
+        {
+            auto &combat = m_combat_component.value();
+            combat.marked_damage += damage;
+        }
     }
 
     bool Card::canBeCountered() const
@@ -341,15 +248,12 @@ namespace dandan::core
     void Card::resetState()
     {
         m_summoning_sick = true;
-        m_is_attacking = false;
-        m_is_blocked = false;
-        m_blocking = false;
+        m_combat_component = {};
         if (const auto stats = getData().stats; stats.has_value())
         {
             setCurrentPower(stats->power);
             setCurrentToughness(stats->toughness);
         }
-        m_marked_damage = 0;
     }
 
     void Card::addModalChoice(
