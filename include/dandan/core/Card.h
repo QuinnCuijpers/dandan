@@ -7,9 +7,9 @@
 #include "dandan/core/CardData.h"
 #include "dandan/core/CardID.h"
 #include "dandan/core/ColorWord.h"
+#include "dandan/core/CombatComponent.h"
 #include "dandan/core/Memorable.h"
 #include "dandan/core/PlayerID.h"
-#include "dandan/core/Stats.h"
 #include "dandan/core/Target.h"
 #include "dandan/core/Zone.h"
 #include <algorithm>
@@ -106,36 +106,6 @@ namespace dandan::core
          */
         void setSummoningSickness(bool sickness);
 
-        /** Set the attacking status of the card.
-         * @param is_attacking The new attacking status of the card.
-         */
-        void setAttacking(bool is_attacking);
-
-        /** Get whether the card is attacking.
-         * @return True if the card is attacking, false otherwise.
-         */
-        [[nodiscard]] bool isAttacking() const;
-
-        /** Get whether the card is blocked.
-         * @return True if the card is blocked, false otherwise.
-         */
-        [[nodiscard]] bool isBlocked() const;
-
-        /** Set the blocked status of the card.
-         * @param is_blocked The new blocked status of the card.
-         */
-        void setBlocked(bool is_blocked);
-
-        /** Set the blocking status of the card.
-         * @param is_blocking The new blocking status of the card.
-         */
-        void setBlocking(bool is_blocking);
-
-        /** Get whether the card is blocking.
-         * @return True if the card is blocking, false otherwise.
-         */
-        [[nodiscard]] bool isBlocking() const;
-
         /** Get the power of the card.
          * @return The power of the card.
          */
@@ -145,11 +115,6 @@ namespace dandan::core
          * @return The toughness of the card.
          */
         [[nodiscard]] int getToughness() const;
-
-        /** Get the damage marked on the card.
-         * @return The damage marked on the card.
-         */
-        [[nodiscard]] int getDamageMarked() const;
 
         /** Gets the current subtypes of the card.
          * @return A const reference to the current subtypes.
@@ -318,6 +283,21 @@ namespace dandan::core
             return dynamic_cast<const T *>(&ability_iter->definition());
         }
 
+        std::optional<CombatComponent> &GetCombatComponent()
+        {
+            return m_combat_component;
+        }
+
+        const std::optional<CombatComponent> &GetCombatComponent() const
+        {
+            return m_combat_component;
+        }
+
+        void enableCombat()
+        {
+            m_combat_component = CombatComponent{};
+        }
+
     private:
         CardID m_card_id;
         PlayerID m_controller_id;
@@ -327,23 +307,16 @@ namespace dandan::core
         std::unordered_map<const effects::IOneShotEffectDefinition *,
                            std::vector<core::Target>>
             m_target_choices;
-
+        std::optional<CombatComponent> m_combat_component;
         bool m_tapped{false};
         Zone m_zone{Zone::LIBRARY};
-
         bool m_summoning_sick{true};
-        bool m_is_attacking{false};
-        bool m_is_blocked{false};
-        bool m_blocking{false};
-
         bool m_can_be_countered{true};
 
         std::vector<abilities::BoundAbility> m_current_abilities;
 
         CardCharacteristics m_characteristics;
         CardCharacteristics m_prev_characteristics;
-
-        int m_marked_damage{};
 
         // the memory link map of the card, which allows effects to store memory
         // used for other effects
