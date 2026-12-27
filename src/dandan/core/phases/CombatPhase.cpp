@@ -41,9 +41,14 @@ namespace dandan::core
     void CombatPhase::addBlocker(Card *attacking_creature,
                                  Card *blocking_creature)
     {
-        attacking_creature->setBlocked(true);
-        blocking_creature->setBlocking(true);
-        m_blockers[attacking_creature].emplace_back(blocking_creature);
+        if (auto &attacking_combat{attacking_creature->GetCombatComponent()};
+            auto &blocking_combat{blocking_creature->GetCombatComponent()})
+        {
+            attacking_combat->is_attacking = true;
+            attacking_combat->is_blocked = true;
+            blocking_combat->blocking = true;
+            m_blockers[attacking_creature].emplace_back(blocking_creature);
+        }
     }
 
     void CombatPhase::handleDeclareAttackersStep()
@@ -74,14 +79,17 @@ namespace dandan::core
                 };
                 if (!prevention_manager.isPrevented(*attack_action, context()))
                 {
-                    std::cout << "Creature " << creature->getData().name
-                              << " (CardID: " << creature->getID().getID()
-                              << ") can attack\n";
-                    std::cout << "Summoning sickness: " << std::boolalpha
-                              << creature->getSummoningSickness() << '\n';
-                    std::cout << "Is attacking: " << creature->isAttacking()
-                              << '\n';
-                    viable_attackers.emplace_back(creature);
+                    if (auto &combat{creature->GetCombatComponent()})
+                    {
+                        std::cout << "Creature " << creature->getData().name
+                                  << " (CardID: " << creature->getID().getID()
+                                  << ") can attack\n";
+                        std::cout << "Summoning sickness: " << std::boolalpha
+                                  << creature->getSummoningSickness() << '\n';
+                        std::cout << "Is attacking: " << combat->is_attacking
+                                  << '\n';
+                        viable_attackers.emplace_back(creature);
+                    }
                 }
             }
 
@@ -119,7 +127,7 @@ namespace dandan::core
             }
             auto attack_action{
                 std::make_unique<core::AttackAction>(
-                    *viable_attackers[card_index]),
+                    *viable_attackers.at(card_index)),
             };
 
             auto effect{attack_action->createEffect(context())};
@@ -155,11 +163,13 @@ namespace dandan::core
         }
         auto *blocking_player{&game.nonActivePlayer()};
         game.render(card_registry);
+
         for (const auto &creature_id :
              blocking_player->battlefield().getCreatures())
         {
             auto *creature{card_registry.get(creature_id)};
-            if (creature->getTapped() || creature->isBlocking())
+            auto &combat{creature->GetCombatComponent()};
+            if (creature->getTapped() || combat->blocking)
             {
                 continue;
             }
@@ -175,8 +185,9 @@ namespace dandan::core
             // for now let this be a card ID instead of index
             int card_id{std::stoi(input)};
             auto *attacking_creature{card_registry.get(card_id)};
+            auto &attacking_combat{attacking_creature->GetCombatComponent()};
             if (attacking_creature == nullptr ||
-                !attacking_creature->isAttacking())
+                !attacking_combat->is_attacking)
             {
                 std::cout << "Invalid attacker chosen\n";
                 continue;
@@ -214,7 +225,9 @@ namespace dandan::core
             std::cout << "Combat damage step\n";
             for (auto *creature : m_attackers)
             {
-                if (!creature->isBlocked())
+                auto &combat{creature->GetCombatComponent()};
+
+                if (!combat->is_blocked)
                 {
                     std::cout << "Dealing damage to opponent from "
                               << creature->getData().name << '\n';

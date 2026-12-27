@@ -75,23 +75,26 @@ namespace dandan::core
             for (const auto &card_id : player.battlefield().getCreatures())
             {
                 auto *card{card_registry.get(card_id)};
-                if (card->getToughness() > 0 &&
-                    card->getDamageMarked() >= card->getToughness())
+                if (auto &combat{card->GetCombatComponent()})
                 {
-                    std::cout << "Creature " << card->getData().name
-                              << " with ID " << card->getID().getID()
-                              << " has been dealt lethal damage and is "
-                                 "destroyed.\n";
-                    effects::EffectContext context{};
-                    auto destroy_effect{
-                        std::make_unique<effects::DestroyEffect>(*card,
-                                                                 context),
-                    };
-                    auto final_effect{
-                        replacement_manager.applyReplacementEffects(
-                            *destroy_effect, exec_ctx),
-                    };
-                    static_cast<void>(final_effect->apply(exec_ctx));
+                    if (card->getToughness() > 0 &&
+                        combat->marked_damage >= card->getToughness())
+                    {
+                        std::cout << "Creature " << card->getData().name
+                                  << " with ID " << card->getID().getID()
+                                  << " has been dealt lethal damage and is "
+                                     "destroyed.\n";
+                        effects::EffectContext context{};
+                        auto destroy_effect{
+                            std::make_unique<effects::DestroyEffect>(*card,
+                                                                     context),
+                        };
+                        auto final_effect{
+                            replacement_manager.applyReplacementEffects(
+                                *destroy_effect, exec_ctx),
+                        };
+                        static_cast<void>(final_effect->apply(exec_ctx));
+                    }
                 }
             }
         }

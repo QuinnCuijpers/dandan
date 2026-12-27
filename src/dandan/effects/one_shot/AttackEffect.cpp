@@ -1,5 +1,5 @@
 #include "dandan/effects/one_shot/AttackEffect.h"
-#include "dandan/core/Game.h"
+#include "dandan/core/GameState.h"
 #include "dandan/core/phases/CombatPhase.h"
 #include <memory>
 #include <utility>
@@ -27,8 +27,12 @@ namespace dandan::effects
             };
             combat_phase != nullptr)
         {
-            m_creature.setAttacking(true);
-            combat_phase->addAttacker(&m_creature);
+            if (auto &combat = m_creature.GetCombatComponent();
+                combat.has_value())
+            {
+                combat->is_attacking = true;
+                combat_phase->addAttacker(&m_creature);
+            }
         }
         // should add check for vigilance but its not relevant in dandan
         m_creature.setTapped(true);
