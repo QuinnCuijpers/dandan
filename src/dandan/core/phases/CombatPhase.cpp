@@ -120,7 +120,7 @@ namespace dandan::core
             int card_index{std::stoi(input)};
 
             // TODO: should retry
-            if (0 < card_index ||
+            if (card_index < 0 ||
                 card_index >= static_cast<int>(viable_attackers.size()))
             {
                 break;
@@ -187,6 +187,7 @@ namespace dandan::core
             auto *attacking_creature{card_registry.get(card_id)};
             auto &attacking_combat{attacking_creature->GetCombatComponent()};
             if (attacking_creature == nullptr ||
+                !attacking_combat.has_value() ||
                 !attacking_combat->is_attacking)
             {
                 std::cout << "Invalid attacker chosen\n";

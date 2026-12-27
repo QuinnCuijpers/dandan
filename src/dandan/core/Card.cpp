@@ -3,6 +3,7 @@
 #include "dandan/abilities/keywords/IKeyWordAbility.h"
 #include "dandan/core/CardData.h"
 #include "dandan/core/ColorWord.h"
+#include "dandan/core/CombatComponent.h"
 #include "dandan/core/GameState.h"
 #include "dandan/core/engine/ConditionManager.h"
 #include "dandan/core/engine/EventManager.h"

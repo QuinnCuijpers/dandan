@@ -55,9 +55,7 @@ namespace dandan::core
         case Type::Land:
             return std::make_unique<effects::ETBEffect>(*card, context);
 
-            [[fallthrough]];
         case Type::Creature:
-            card->enableCombat();
         case Type::Sorcery:
         case Type::Instant:
             return std::make_unique<effects::CastEffect>(cast, context);
