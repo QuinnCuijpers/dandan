@@ -1,5 +1,6 @@
 #include "dandan/core/Battlefield.h"
-#include "dandan/core/Game.h"
+#include "dandan/core/CardTypes.h"
+#include "dandan/core/GameState.h"
 
 namespace dandan::core
 {
@@ -7,6 +8,10 @@ namespace dandan::core
     void Battlefield::addCard(Card &card)
     {
         card.setZone(Zone::BATTLEFIELD);
+        if (card.getData().type == Type::Creature)
+        {
+            card.enableCombat();
+        }
         m_permanents[card.getData().type].emplace_back(card.getID());
     }
 

@@ -9,29 +9,34 @@ TEST(DandanLibTest, CombatTest)
     dandan::core::PlayerID::reset();
 
     auto island_abilities{Island_TESTS_Abilities()};
-    auto island_data{dandan::core::CardData{
-        "Island",
-        dandan::mana::ManaPrice{dandan::mana::ManaBag{}, 0},
-        dandan::core::Type::Land,
-        {dandan::core::SubType::Island},
-        dandan::core::SuperType::Basic,
-        std::move(island_abilities),
-        std::nullopt,},};
+    auto island_data{
+        dandan::core::CardData{
+            "Island",
+            dandan::mana::ManaPrice{dandan::mana::ManaBag{}, 0},
+            dandan::core::Type::Land,
+            {dandan::core::SubType::Island},
+            dandan::core::SuperType::Basic,
+            std::move(island_abilities),
+            std::nullopt,
+        },
+    };
 
     // dandan can't attack unless the defending player controls an island
     auto abilities{Dandan_Abilities()};
     dandan::Card island1{&island_data};
     dandan::Card island2{&island_data};
 
-    auto data =
-        dandan::core::CardData{"Dandan",
-                               dandan::mana::ManaPrice{dandan::mana::ManaBag{
-                                   {dandan::mana::ManaType::BLUE, 0},}},
-                               dandan::core::Type::Creature,
-                               {dandan::core::SubType::None},
-                               dandan::core::SuperType::None,
-                               std::move(abilities),
-                               dandan::core::Stats{4, 1},};
+    auto data = dandan::core::CardData{
+        "Dandan",
+        dandan::mana::ManaPrice{dandan::mana::ManaBag{
+            {dandan::mana::ManaType::BLUE, 0},
+        }},
+        dandan::core::Type::Creature,
+        {dandan::core::SubType::None},
+        dandan::core::SuperType::None,
+        std::move(abilities),
+        dandan::core::Stats{4, 1},
+    };
 
     auto dandan_cards{createTestCards(TEST_DECK_SIZE, &data)};
     auto island_cards{std::vector<dandan::Card>{island1, island2}};
@@ -47,12 +52,16 @@ TEST(DandanLibTest, CombatTest)
         const auto *card = card_registry.get(card_id);
         return card != nullptr && card->getData().name == "Dandan";
     };
-    auto attacker_it{std::find_if(
-        game_state.activePlayer().hand().getCards().begin(),
-        game_state.activePlayer().hand().getCards().end(), find_dandan),};
-    auto defender_it{std::find_if(
-        game_state.nonActivePlayer().hand().getCards().begin(),
-        game_state.nonActivePlayer().hand().getCards().end(), find_dandan),};
+    auto attacker_it{
+        std::find_if(game_state.activePlayer().hand().getCards().begin(),
+                     game_state.activePlayer().hand().getCards().end(),
+                     find_dandan),
+    };
+    auto defender_it{
+        std::find_if(game_state.nonActivePlayer().hand().getCards().begin(),
+                     game_state.nonActivePlayer().hand().getCards().end(),
+                     find_dandan),
+    };
 
     ASSERT_NE(attacker_it, game_state.activePlayer().hand().getCards().end());
     ASSERT_NE(defender_it,
@@ -95,20 +104,17 @@ TEST(DandanLibTest, CombatTest)
     const auto *attacking_creature{card_registry.get(attacker_id)};
     const auto *blocking_creature{card_registry.get(defender_id)};
 
+    const auto &attacking_combat{attacking_creature->GetCombatComponent()};
+    const auto &blocking_combat{blocking_creature->GetCombatComponent()};
+
     // both creatures should have died in combat
     EXPECT_EQ(game_state.graveyard().getCards().size(), 2);
 
     EXPECT_EQ(attacking_creature->getZone(), dandan::core::Zone::GRAVEYARD);
     EXPECT_EQ(blocking_creature->getZone(), dandan::core::Zone::GRAVEYARD);
 
-    // neither creature should be marked as attacking or blocking since they
+    // neither creature should have any combat component since they
     // should have died
-    EXPECT_FALSE(attacking_creature->isAttacking());
-    EXPECT_FALSE(blocking_creature->isAttacking());
-
-    EXPECT_FALSE(attacking_creature->isBlocked());
-    EXPECT_FALSE(blocking_creature->isBlocking());
-
-    EXPECT_EQ(attacking_creature->getDamageMarked(), 0);
-    EXPECT_EQ(blocking_creature->getDamageMarked(), 0);
+    EXPECT_FALSE(attacking_combat.has_value());
+    EXPECT_FALSE(blocking_combat.has_value());
 }

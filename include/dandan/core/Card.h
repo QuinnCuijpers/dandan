@@ -2,20 +2,18 @@
 #define DANDAN_CARD_H
 
 #include "dandan/abilities/BoundAbility.h"
-#include "dandan/abilities/IAbility.h"
-#include "dandan/abilities/keywords/IKeyWordAbility.h"
 #include "dandan/abilities/keywords/Keyword.h"
+#include "dandan/core/CardCharacteristics.h"
 #include "dandan/core/CardData.h"
 #include "dandan/core/CardID.h"
 #include "dandan/core/ColorWord.h"
+#include "dandan/core/CombatComponent.h"
 #include "dandan/core/Memorable.h"
 #include "dandan/core/PlayerID.h"
-#include "dandan/core/Stats.h"
 #include "dandan/core/Target.h"
 #include "dandan/core/Zone.h"
 #include <algorithm>
-#include <iterator>
-#include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -37,60 +35,6 @@ namespace dandan::effects
 
 namespace dandan::core
 {
-    /** @brief The mutable characteristics of a card instance.
-     *
-     * These values can be changed by continuous effects and are kept separate
-     * from the static CardData shared by every instance of the same card.
-     * @struct CardCharacteristics
-     */
-    struct CardCharacteristics
-    {
-        /// The current color of the card.
-        ColorWord color{ColorWord::Colorless};
-        /// The current subtypes of the card. A vector is used instead of a set
-        /// because JSON serialization requires stable ordering.
-        std::vector<SubType> subtypes;
-        /// The current base power and toughness of the card.
-        Stats base_stats;
-        /// Whether the card currently loses all of its abilities.
-        bool loses_all_abilities{};
-        /// Abilities granted to the card in addition to its printed abilities.
-        std::vector<std::unique_ptr<abilities::IAbility>> additional_abilities;
-
-        CardCharacteristics() = default;
-        ~CardCharacteristics() = default;
-
-        /** Constructs a full set of card characteristics.
-         * @param color The current color of the card.
-         * @param subtypes The current subtypes of the card.
-         * @param base_stats The current base power and toughness.
-         * @param loses_all_abilities Whether the card loses all abilities.
-         * @param additional_abilities Abilities granted to the card.
-         */
-        CardCharacteristics(ColorWord color, std::vector<SubType> subtypes,
-                            Stats base_stats, bool loses_all_abilities,
-                            std::vector<std::unique_ptr<abilities::IAbility>>
-                                additional_abilities);
-        /** Copies characteristics, including the additional abilities.
-         * @param other The characteristics to copy.
-         */
-        CardCharacteristics(const CardCharacteristics &other);
-
-        /** Copies characteristics, including the additional abilities.
-         * @param other The characteristics to copy.
-         * @return A reference to this object.
-         */
-        CardCharacteristics &operator=(const CardCharacteristics &other);
-
-        /** Moves characteristics from another object. */
-        CardCharacteristics(CardCharacteristics &&) noexcept = default;
-        /** Moves characteristics from another object.
-         * @return A reference to this object.
-         */
-        CardCharacteristics &operator=(CardCharacteristics &&) noexcept =
-            default;
-    };
-
     /** @brief A class representing a card instance in the game.
      * @class Card
      * All variable traits of the card instance are stored in this class,
@@ -162,36 +106,6 @@ namespace dandan::core
          */
         void setSummoningSickness(bool sickness);
 
-        /** Set the attacking status of the card.
-         * @param is_attacking The new attacking status of the card.
-         */
-        void setAttacking(bool is_attacking);
-
-        /** Get whether the card is attacking.
-         * @return True if the card is attacking, false otherwise.
-         */
-        [[nodiscard]] bool isAttacking() const;
-
-        /** Get whether the card is blocked.
-         * @return True if the card is blocked, false otherwise.
-         */
-        [[nodiscard]] bool isBlocked() const;
-
-        /** Set the blocked status of the card.
-         * @param is_blocked The new blocked status of the card.
-         */
-        void setBlocked(bool is_blocked);
-
-        /** Set the blocking status of the card.
-         * @param is_blocking The new blocking status of the card.
-         */
-        void setBlocking(bool is_blocking);
-
-        /** Get whether the card is blocking.
-         * @return True if the card is blocking, false otherwise.
-         */
-        [[nodiscard]] bool isBlocking() const;
-
         /** Get the power of the card.
          * @return The power of the card.
          */
@@ -201,11 +115,6 @@ namespace dandan::core
          * @return The toughness of the card.
          */
         [[nodiscard]] int getToughness() const;
-
-        /** Get the damage marked on the card.
-         * @return The damage marked on the card.
-         */
-        [[nodiscard]] int getDamageMarked() const;
 
         /** Gets the current subtypes of the card.
          * @return A const reference to the current subtypes.
@@ -374,6 +283,22 @@ namespace dandan::core
             return dynamic_cast<const T *>(&ability_iter->definition());
         }
 
+        /** Obtain the optional combat component for this card.
+         * @return std::nullopt if this card is not a creature on the
+         * battlefield, returns the combat component otherwise
+         */
+        std::optional<CombatComponent> &GetCombatComponent();
+
+        /** Obtain the optional combat component for this card.
+         * @return std::nullopt if this card is not a creature on the
+         * battlefield, returns the combat component otherwise
+         */
+        const std::optional<CombatComponent> &GetCombatComponent() const;
+
+        /** Enable this card to engage in combat related functions
+         */
+        void enableCombat();
+
     private:
         CardID m_card_id;
         PlayerID m_controller_id;
@@ -383,23 +308,16 @@ namespace dandan::core
         std::unordered_map<const effects::IOneShotEffectDefinition *,
                            std::vector<core::Target>>
             m_target_choices;
-
+        std::optional<CombatComponent> m_combat_component;
         bool m_tapped{false};
         Zone m_zone{Zone::LIBRARY};
-
         bool m_summoning_sick{true};
-        bool m_is_attacking{false};
-        bool m_is_blocked{false};
-        bool m_blocking{false};
-
         bool m_can_be_countered{true};
 
         std::vector<abilities::BoundAbility> m_current_abilities;
 
         CardCharacteristics m_characteristics;
         CardCharacteristics m_prev_characteristics;
-
-        int m_marked_damage{};
 
         // the memory link map of the card, which allows effects to store memory
         // used for other effects

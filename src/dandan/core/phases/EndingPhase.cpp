@@ -1,4 +1,6 @@
 #include "dandan/core/phases/EndingPhase.h"
+#include "dandan/core/CardTypes.h"
+#include "dandan/core/CombatComponent.h"
 #include "dandan/core/GameState.h"
 #include "dandan/core/PriorityManager.h"
 #include "dandan/utils/log.h"
@@ -71,6 +73,26 @@ namespace dandan::core
             // (including phased-out permanents) is removed and all “until end
             // of turn” and “this turn” effects end. This turn-based action
             // doesn’t use the stack.
+
+            for (auto &creature_id :
+                 game.activePlayer().battlefield().permanents().at(
+                     Type::Creature))
+            {
+                auto *creature{card_registry.get(creature_id)};
+                auto &combat{creature->GetCombatComponent()};
+                assert(combat.has_value());
+                combat = CombatComponent{};
+            }
+
+            for (auto &creature_id :
+                 game.nonActivePlayer().battlefield().permanents().at(
+                     Type::Creature))
+            {
+                auto *creature{card_registry.get(creature_id)};
+                auto &combat{creature->GetCombatComponent()};
+                assert(combat.has_value());
+                combat = CombatComponent{};
+            }
 
             // FIXME: currently we are planning to store the undo effects to
             // apply here, but technically these are effects that should stop
