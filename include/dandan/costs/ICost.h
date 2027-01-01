@@ -3,7 +3,6 @@
 
 #include "dandan/core/Player.h"
 #include <memory>
-#include <stdexcept>
 namespace dandan::costs
 {
     /** @brief Base class for all cost types.
