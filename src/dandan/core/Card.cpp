@@ -417,6 +417,21 @@ namespace dandan::core
             });
     }
 
+    std::optional<CombatComponent> &Card::GetCombatComponent()
+    {
+        return m_combat_component;
+    }
+
+    const std::optional<CombatComponent> &Card::GetCombatComponent() const
+    {
+        return m_combat_component;
+    }
+
+    void Card::enableCombat()
+    {
+        m_combat_component = CombatComponent{};
+    }
+
     void Card::setCurrentPower(int power)
     {
         m_characteristics.base_stats.power = power;

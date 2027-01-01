@@ -283,20 +283,21 @@ namespace dandan::core
             return dynamic_cast<const T *>(&ability_iter->definition());
         }
 
-        std::optional<CombatComponent> &GetCombatComponent()
-        {
-            return m_combat_component;
-        }
+        /** Obtain the optional combat component for this card.
+         * @return std::nullopt if this card is not a creature on the
+         * battlefield, returns the combat component otherwise
+         */
+        std::optional<CombatComponent> &GetCombatComponent();
 
-        const std::optional<CombatComponent> &GetCombatComponent() const
-        {
-            return m_combat_component;
-        }
+        /** Obtain the optional combat component for this card.
+         * @return std::nullopt if this card is not a creature on the
+         * battlefield, returns the combat component otherwise
+         */
+        const std::optional<CombatComponent> &GetCombatComponent() const;
 
-        void enableCombat()
-        {
-            m_combat_component = CombatComponent{};
-        }
+        /** Enable this card to engage in combat related functions
+         */
+        void enableCombat();
 
     private:
         CardID m_card_id;
