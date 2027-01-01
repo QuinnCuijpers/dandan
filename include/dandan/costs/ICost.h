@@ -3,7 +3,6 @@
 
 #include "dandan/core/Player.h"
 #include <memory>
-#include <stdexcept>
 namespace dandan::costs
 {
     /** @brief Base class for all cost types.
@@ -25,7 +24,7 @@ namespace dandan::costs
          * @return The display string
          */
         [[nodiscard]] virtual std::string display(
-            [[maybe_unused]] bool isFinal = true) const;
+            [[maybe_unused]] bool isFinal = true) const = 0;
 
         /** Checks if the cost can be paid.
          * @param source The card generating the cost.
